@@ -46,7 +46,7 @@ private final class OrientationHostingController: UIHostingController<LaunchView
     init(launch: LaunchCoordinator) {
         self.launch = launch
         orientations = launch.route.supportedOrientations
-        super.init(rootView: LaunchView(launch: launch))
+        super.init(rootView: LaunchView(launch: launch, route: launch.route))
         modalPresentationStyle = .fullScreen
     }
 
@@ -69,6 +69,11 @@ private final class OrientationHostingController: UIHostingController<LaunchView
         observeRoute()
     }
 
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        updateWindowAppearance(for: rootView.route)
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         updateSceneGeometryIfNeeded()
@@ -83,13 +88,8 @@ private final class OrientationHostingController: UIHostingController<LaunchView
             }
         }
 
-        // This controller owns the full-screen presentation, including the native SwiftUI views.
-        switch route {
-        case .native:
-            overrideUserInterfaceStyle = .dark
-        case .loading, .web:
-            overrideUserInterfaceStyle = .unspecified
-        }
+        updateWindowAppearance(for: route)
+        rootView = LaunchView(launch: launch, route: route)
 
         let orientations = route.supportedOrientations
         guard self.orientations != orientations else { return }
@@ -97,6 +97,18 @@ private final class OrientationHostingController: UIHostingController<LaunchView
         self.orientations = orientations
         setNeedsUpdateOfSupportedInterfaceOrientations()
         updateSceneGeometryIfNeeded()
+    }
+
+    private func updateWindowAppearance(for route: LaunchRoute) {
+        guard let window = viewIfLoaded?.window else { return }
+
+        // Sheets and UIKit presentations also need to inherit the native route's appearance.
+        switch route {
+        case .native:
+            window.overrideUserInterfaceStyle = .dark
+        case .loading, .web:
+            window.overrideUserInterfaceStyle = .unspecified
+        }
     }
 
     private func supports(_ orientation: UIInterfaceOrientation) -> Bool {

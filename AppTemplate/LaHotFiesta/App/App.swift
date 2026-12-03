@@ -6,7 +6,7 @@ struct CarnivalFiestaCasinoApp: View {
     var body: some View {
         RootView()
             .environment(store)
-            .preferredColorScheme(.dark)
+            .environment(\.colorScheme, .dark)
             .tint(Fiesta.gold)
     }
 }

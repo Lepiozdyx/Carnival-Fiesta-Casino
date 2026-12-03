@@ -55,9 +55,10 @@ final class LaunchCoordinator {
 
 struct LaunchView: View {
     let launch: LaunchCoordinator
+    let route: LaunchRoute
 
     var body: some View {
-        switch launch.route {
+        switch route {
         case .loading:
             LoadingView()
         case .native:
