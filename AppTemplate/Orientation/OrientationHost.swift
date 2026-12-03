@@ -66,7 +66,7 @@ private final class OrientationHostingController: UIHostingController<LaunchView
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        observeSupportedOrientations()
+        observeRoute()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -74,14 +74,24 @@ private final class OrientationHostingController: UIHostingController<LaunchView
         updateSceneGeometryIfNeeded()
     }
 
-    private func observeSupportedOrientations() {
-        let orientations = withObservationTracking {
-            launch.route.supportedOrientations
+    private func observeRoute() {
+        let route = withObservationTracking {
+            launch.route
         } onChange: { [weak self] in
             Task { @MainActor in
-                self?.observeSupportedOrientations()
+                self?.observeRoute()
             }
         }
+
+        // This controller owns the full-screen presentation, including the native SwiftUI views.
+        switch route {
+        case .native:
+            overrideUserInterfaceStyle = .dark
+        case .loading, .web:
+            overrideUserInterfaceStyle = .unspecified
+        }
+
+        let orientations = route.supportedOrientations
         guard self.orientations != orientations else { return }
 
         self.orientations = orientations
